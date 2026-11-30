@@ -9,7 +9,6 @@ import java.io.InputStream;
 import java.util.Properties;
 
 @UtilityClass
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class PropertiesUtil {
     private static final Properties PROPERTIES = new Properties();
 
