@@ -45,12 +45,14 @@ public class UserDao implements Dao<Integer, UserEntity> {
     public UserEntity save(UserEntity entity) {
         try (var connection = dataSource.getConnection();
             var statement = connection.prepareStatement(SAVE_ENTITY, Statement.RETURN_GENERATED_KEYS)) {
+            connection.setAutoCommit(false);
             statement.setString(1, entity.getLogin());
             statement.setString(2, entity.getPasswordHash());
             statement.executeUpdate();
             ResultSet generatedKeys = statement.getGeneratedKeys();
             generatedKeys.next();
             entity.setId(generatedKeys.getInt(1));
+            connection.commit();
         }
         return entity;
     }
@@ -68,8 +70,12 @@ public class UserDao implements Dao<Integer, UserEntity> {
     @SneakyThrows
     public boolean existsByLogin(String login) {
         try (var connection = dataSource.getConnection(); var preparedStatement = connection.prepareStatement(FIND_BY_LOGIN)) {
+            connection.setAutoCommit(false);
             preparedStatement.setString(1, login);
-            return preparedStatement.executeQuery().next();
+            boolean isExist = preparedStatement.executeQuery().next();
+            connection.commit();
+            return isExist;
+
         }
     }
 
