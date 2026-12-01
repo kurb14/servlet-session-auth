@@ -40,8 +40,7 @@ public class RegistrationServlet extends HttpServlet {
             req.setAttribute("user", userDto);
             resp.sendRedirect(req.getContextPath().concat("/login"));
         } catch (InvalidInputException e) {
-            req.setAttribute("error", e.getMessage());
-            req.setAttribute("login", login);
+            req.setAttribute("errors", e.getErrors());
             doGet(req, resp);
         }
     }
