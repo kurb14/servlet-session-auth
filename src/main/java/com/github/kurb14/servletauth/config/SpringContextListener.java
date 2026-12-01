@@ -2,10 +2,11 @@ package com.github.kurb14.servletauth.config;
 
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.annotation.WebServlet;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
-@WebServlet
+@WebFilter
 public class SpringContextListener implements ServletContextListener {
     public static final String SPRING_CONTEXT = "springContext";
 
