@@ -23,6 +23,7 @@ public class RegistrationServlet extends HttpServlet {
     public void init() throws ServletException {
         var springContext = (ApplicationContext) getServletContext().getAttribute(SpringContextListener.SPRING_CONTEXT);
         springContext.getAutowireCapableBeanFactory().autowireBean(this);
+        userService = springContext.getBean(UserService.class);
     }
 
     @Override
@@ -39,6 +40,7 @@ public class RegistrationServlet extends HttpServlet {
         } catch (InvalidInputException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("login", login);
+            doGet(req, resp);
         }
     }
 }
