@@ -37,6 +37,8 @@ public class RegistrationServlet extends HttpServlet {
         String password = req.getParameter("password");
         try {
             ReadUserDto userDto = userService.register(new CreateUserDto(login, password));
+            req.setAttribute("user", userDto);
+            resp.sendRedirect(req.getContextPath().concat("/login"));
         } catch (InvalidInputException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("login", login);
