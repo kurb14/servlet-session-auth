@@ -5,7 +5,7 @@ import com.github.kurb14.servletauth.dto.CreateUserDto;
 import com.github.kurb14.servletauth.dto.ReadUserDto;
 import com.github.kurb14.servletauth.entity.UserEntity;
 import com.github.kurb14.servletauth.exception.InvalidInputException;
-import com.github.kurb14.servletauth.jbcrypt.JbcryptUtil;
+import com.github.kurb14.servletauth.security.JbcryptUtil;
 import com.github.kurb14.servletauth.mapper.UserMapper;
 import com.github.kurb14.servletauth.validator.ObjectValidator;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,7 @@ public class UserService {
         UserEntity userEntity = userMapper.toEntity(user);
         userEntity.setPasswordHash(JbcryptUtil.calculatePasswordHash(user.getPassword()));
         userDao.save(userEntity);
-        return ReadUserDto.builder().id(userEntity.getId()).login(userEntity.getLogin()).build();
+        return userMapper.toReadUserDto(userEntity);
     }
 
     public ReadUserDto login(String login, String password) {
