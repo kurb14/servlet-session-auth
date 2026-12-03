@@ -22,7 +22,6 @@ public class RegistrationServlet extends HttpServlet {
     @Override
     public void init() throws ServletException {
         var springContext = (ApplicationContext) getServletContext().getAttribute(SpringContextListener.SPRING_CONTEXT);
-        springContext.getAutowireCapableBeanFactory().autowireBean(this);
         userService = springContext.getBean(UserService.class);
     }
 
@@ -33,15 +32,19 @@ public class RegistrationServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String login = req.getParameter("login");
-        String password = req.getParameter("password");
+        var dto = CreateUserDto.builder()
+                .login(req.getParameter("login"))
+                .password(req.getParameter("password"))
+                .build();
+
         try {
-            ReadUserDto userDto = userService.register(new CreateUserDto(login, password));
-            req.setAttribute("user", userDto);
-            resp.sendRedirect(req.getContextPath().concat("/login"));
+            userService.register(dto);
+            req.getSession().setAttribute("flash", "Registration successful. Please sign in.");
+            resp.sendRedirect(req.getContextPath() + "/login");
         } catch (InvalidInputException e) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             req.setAttribute("errors", e.getErrors());
+            req.setAttribute("login", dto.getLogin());
             doGet(req, resp);
         }
     }

@@ -22,7 +22,6 @@ public class LoginServlet extends HttpServlet {
     @Override
     public void init() throws ServletException {
         var springContext = (ApplicationContext) getServletContext().getAttribute(SpringContextListener.SPRING_CONTEXT);
-        springContext.getAutowireCapableBeanFactory().autowireBean(this);
         userService = springContext.getBean(UserService.class);
     }
 
@@ -42,6 +41,7 @@ public class LoginServlet extends HttpServlet {
         } catch (InvalidInputException e) {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             req.setAttribute("errors", e.getErrors());
+            req.setAttribute("login", req.getParameter("login"));
             doGet(req, resp);
         }
     }

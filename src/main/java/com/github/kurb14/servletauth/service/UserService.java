@@ -29,11 +29,12 @@ public class UserService {
     }
 
     public ReadUserDto login(String login, String password) {
-        if (login == null || login.isBlank()) throw new InvalidInputException("login", "Invalid login input");
-        else if (password == null || password.isBlank()) throw new InvalidInputException("password", "Invalid password input");
+        if (login == null || login.isBlank() || password == null || password.isBlank()) {
+            throw new InvalidInputException("login", "Invalid login or password.");
+        }
         return userDao.findByLogin(login)
                 .filter(entity -> JbcryptUtil.checkPassword(password, entity.getPasswordHash()))
                 .map(userMapper::toReadUserDto)
-                .orElseThrow(() -> new InvalidInputException("login", "Invalid login input"));
+                .orElseThrow(() -> new InvalidInputException("login", "Invalid login or password."));
     }
 }
