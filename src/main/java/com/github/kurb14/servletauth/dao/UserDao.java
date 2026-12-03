@@ -5,12 +5,12 @@ import lombok.SneakyThrows;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
+
+import static com.github.kurb14.servletauth.dao.EntityBuilder.*;
 
 @Repository
 public class UserDao implements Dao<Integer, UserEntity> {
@@ -21,7 +21,7 @@ public class UserDao implements Dao<Integer, UserEntity> {
             """;
 
     private static final String FIND_BY_LOGIN = """
-            SELECT login FROM users WHERE login = ?;
+            SELECT id, login, password_hash FROM users WHERE login = ?
     """;
 
     private final DataSource dataSource;
@@ -45,14 +45,12 @@ public class UserDao implements Dao<Integer, UserEntity> {
     public UserEntity save(UserEntity entity) {
         try (var connection = dataSource.getConnection();
             var statement = connection.prepareStatement(SAVE_ENTITY, Statement.RETURN_GENERATED_KEYS)) {
-            connection.setAutoCommit(false);
             statement.setString(1, entity.getLogin());
             statement.setString(2, entity.getPasswordHash());
             statement.executeUpdate();
             ResultSet generatedKeys = statement.getGeneratedKeys();
             generatedKeys.next();
             entity.setId(generatedKeys.getInt(1));
-            connection.commit();
         }
         return entity;
     }
@@ -70,12 +68,21 @@ public class UserDao implements Dao<Integer, UserEntity> {
     @SneakyThrows
     public boolean existsByLogin(String login) {
         try (var connection = dataSource.getConnection(); var preparedStatement = connection.prepareStatement(FIND_BY_LOGIN)) {
-            connection.setAutoCommit(false);
             preparedStatement.setString(1, login);
-            boolean isExist = preparedStatement.executeQuery().next();
-            connection.commit();
-            return isExist;
+            return preparedStatement.executeQuery().next();
+        }
+    }
 
+    @SneakyThrows
+    public Optional<UserEntity> findByLogin(String login) {
+        try (var connection = dataSource.getConnection();
+             var preparedStatement = connection.prepareStatement(FIND_BY_LOGIN)) {
+            preparedStatement.setString(1, login);
+            try (var resultSet = preparedStatement.executeQuery()) {
+                return resultSet.next()
+                        ? Optional.of(buildUserEntity(resultSet))
+                        : Optional.empty();
+            }
         }
     }
 
