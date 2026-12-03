@@ -1,4 +1,4 @@
-package com.github.kurb14.servletauth.jbcrypt;
+package com.github.kurb14.servletauth.security;
 
 import lombok.experimental.UtilityClass;
 import org.mindrot.jbcrypt.BCrypt;

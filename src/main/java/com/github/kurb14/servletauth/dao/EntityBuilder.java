@@ -14,12 +14,10 @@ public class EntityBuilder {
 
     @SneakyThrows
     public static UserEntity buildUserEntity(ResultSet rs) throws SQLException {
-        try (rs) {
-            UserEntity userEntity = new UserEntity();
-            userEntity.setId(rs.getInt("id"));
-            userEntity.setLogin(rs.getString("login"));
-            userEntity.setPasswordHash(rs.getString("password_hash"));
-            return userEntity;
-        }
+        UserEntity userEntity = new UserEntity();
+        userEntity.setId(rs.getInt("id"));
+        userEntity.setLogin(rs.getString("login"));
+        userEntity.setPasswordHash(rs.getString("password_hash"));
+        return userEntity;
     }
 }
